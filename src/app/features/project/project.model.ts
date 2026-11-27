@@ -23,6 +23,10 @@ export interface ProjectBasicCfg {
   doneOn?: number | null;
   isHiddenFromMenu?: boolean;
   isEnableBacklog?: boolean;
+  // Absent means the regular task list. 'kanban' renders this project's own
+  // tasks as a board; it needs the Views feature and never changes other
+  // projects or the saved views.
+  projectViewState?: 'list' | 'kanban';
   taskIds: string[];
   backlogTaskIds: string[];
   noteIds: string[];

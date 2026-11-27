@@ -43,6 +43,8 @@ import { BoardCfg } from '../../../features/boards/boards.model';
 import { ViewMenuComponent } from '../../../features/boards/view-menu/view-menu.component';
 import { BoardsService } from '../../../features/boards/boards.service';
 import { LayoutService } from '../../layout/layout.service';
+import { Project } from '../../../features/project/project.model';
+import { updateProject } from '../../../features/project/store/project.actions';
 
 @Component({
   selector: 'page-title',
@@ -111,6 +113,27 @@ import { LayoutService } from '../../layout/layout.service';
               mat-icon-button
             >
               <mat-icon svgIcon="plainspace"></mat-icon>
+            </button>
+          }
+          @if (isProjectViewSwitch()) {
+            <button
+              class="projectviewswitch-btn"
+              (click)="toggleProjectView()"
+              [matTooltip]="
+                (isProjectKanban()
+                  ? T.F.BOARDS.V.SHOW_AS_LIST
+                  : T.F.BOARDS.V.SHOW_AS_BOARD
+                ) | translate
+              "
+              [attr.aria-label]="
+                (isProjectKanban()
+                  ? T.F.BOARDS.V.SHOW_AS_LIST
+                  : T.F.BOARDS.V.SHOW_AS_BOARD
+                ) | translate
+              "
+              mat-icon-button
+            >
+              <mat-icon>{{ isProjectKanban() ? 'view_list' : 'view_kanban' }}</mat-icon>
             </button>
           }
           <button
@@ -547,6 +570,30 @@ export class PageTitleComponent {
 
   isSpecialSection = computed(() => !!this._routeSection() || !!this.pluginId());
   isWorkViewPage = computed(() => /tasks$/.test(this._url()));
+
+  // `projectviewswitch`: the header button that gives this project its own
+  // list or Kanban layout. Only projects, and only with Views enabled.
+  readonly isProjectViewSwitch = computed(
+    () =>
+      this.activeWorkContextTypeAndId()?.activeType === WorkContextType.PROJECT &&
+      !!this._configService.appFeatures()?.isBoardsEnabled,
+  );
+  readonly isProjectKanban = computed(
+    () => (this.activeWorkContext() as Project | null)?.projectViewState === 'kanban',
+  );
+
+  toggleProjectView(): void {
+    const ctx = this.activeWorkContextTypeAndId();
+    if (ctx?.activeType !== WorkContextType.PROJECT) return;
+    this._store.dispatch(
+      updateProject({
+        project: {
+          id: ctx.activeId,
+          changes: { projectViewState: this.isProjectKanban() ? 'list' : 'kanban' },
+        },
+      }),
+    );
+  }
 
   displayTitle = computed(() => {
     const boardTitle = this._boardTitle();

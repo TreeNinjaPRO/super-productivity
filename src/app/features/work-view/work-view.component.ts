@@ -292,6 +292,8 @@ export class WorkViewComponent implements OnInit, OnDestroy {
   doneTasks = input.required<TaskWithSubTasks[]>();
   backlogTasks = input.required<TaskWithSubTasks[]>();
   isShowBacklog = input<boolean>(false);
+  // Project kanban mode: the same sections, side by side instead of stacked.
+  isSectionsBoard = input<boolean>(false);
 
   hasDoneTasks = computed(() => this.doneTasks().length > 0);
 

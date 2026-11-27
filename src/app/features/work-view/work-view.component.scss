@@ -297,6 +297,42 @@ finish-day-btn,
   margin-bottom: var(--s3);
 }
 
+// The task list's global wrapper is narrow and centred; a board needs the
+// width a saved Kanban view gets. Only the project board mode breaks out.
+.task-list-wrapper.is-sections-board {
+  max-width: none;
+  margin: 0;
+  padding: 0 var(--s2);
+}
+
+// The project's Kanban view is its sections as columns: same tasks, same drop
+// lists, same SectionService moves — only the layout changes. New sections add
+// a column and the row grows horizontally with a scrollbar.
+.sections-wrapper.is-horizontal-board {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--s2);
+  overflow-x: auto;
+  // Keep the horizontal scroll (trackpad / shift-wheel) without a bar sitting
+  // in the middle of an otherwise empty board.
+  scrollbar-width: none;
+  padding-bottom: var(--s);
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  // Same idea as the Kanban board's `repeat(cols, 1fr)`: share the available
+  // width instead of leaving the columns narrow on a wide screen. The floor
+  // keeps a usable column when there are enough sections to scroll sideways.
+  .no-section,
+  .section-container {
+    flex: 1 0 clamp(360px, 28vw, 520px);
+    margin-bottom: 0;
+  }
+}
+
 // Header icon buttons (section/group "+" and menu) stay hidden until the
 // header is hovered or focused, so long lists don't fill up with icons.
 @mixin header-buttons-on-hover($buttons) {

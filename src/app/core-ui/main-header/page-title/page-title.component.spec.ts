@@ -95,6 +95,8 @@ describe('PageTitleComponent', () => {
   let pluginStates: Map<string, PluginState>;
   let editBoardSpy: jasmine.Spy;
   let setViewLayoutSpy: jasmine.Spy;
+  let dispatchSpy: jasmine.Spy;
+  let appFeatures: WritableSignal<{ isBoardsEnabled: boolean }>;
   let langChange$: Subject<unknown>;
   let translateInstant: (key: string) => string;
 
@@ -132,7 +134,14 @@ describe('PageTitleComponent', () => {
     // Ignores the selector arg — the switchMap only calls select() for a
     // project context, so `isShared$` stands in for the shared-state result.
     // selectSignal() is only used for the boards (views) list.
-    { provide: Store, useValue: { select: () => isShared$, selectSignal: () => boards } },
+    {
+      provide: Store,
+      useValue: {
+        select: () => isShared$,
+        selectSignal: () => boards,
+        dispatch: dispatchSpy,
+      },
+    },
     {
       provide: PlainspaceShareService,
       useValue: { openProjectOnPlainspace: openSpy },
@@ -151,7 +160,10 @@ describe('PageTitleComponent', () => {
     },
     {
       provide: GlobalConfigService,
-      useValue: { cfg: () => ({ keyboard: {} }) },
+      useValue: {
+        cfg: () => ({ keyboard: {} }),
+        appFeatures,
+      },
     },
     // The rendering specs below mount the real template, whose `| translate`
     // needs more of TranslateService than `instant`.
@@ -195,6 +207,8 @@ describe('PageTitleComponent', () => {
     openMenuRequest$ = new Subject<void>();
     editBoardSpy = jasmine.createSpy('editBoard').and.returnValue(Promise.resolve());
     setViewLayoutSpy = jasmine.createSpy('setViewLayout');
+    dispatchSpy = jasmine.createSpy('dispatch');
+    appFeatures = signal({ isBoardsEnabled: false });
     openSpy = jasmine
       .createSpy('openProjectOnPlainspace')
       .and.returnValue(Promise.resolve());
@@ -621,6 +635,26 @@ describe('PageTitleComponent', () => {
       typeAndId$.next({ activeId: 'p1', activeType: WorkContextType.PROJECT });
       isShared$.next(true);
       expect(buttons(await renderAt('/project/p1/tasks')).length).toBe(3);
+    });
+
+    it('offers the project view switch only when Views is enabled', async () => {
+      typeAndId$.next({ activeId: 'p1', activeType: WorkContextType.PROJECT });
+      activeWorkContext$.next(
+        wc({ id: 'p1', title: 'P1', type: WorkContextType.PROJECT }),
+      );
+      expect(buttons(await renderAt('/project/p1/tasks'))).not.toContain(
+        'projectviewswitch-btn',
+      );
+
+      appFeatures.set({ isBoardsEnabled: true });
+      const host = await renderAt('/project/p1/tasks');
+      expect(buttons(host)).toContain('projectviewswitch-btn');
+      host.querySelector<HTMLButtonElement>('.projectviewswitch-btn')!.click();
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          project: { id: 'p1', changes: { projectViewState: 'kanban' } },
+        }),
+      );
     });
 
     it('renders no actions on a special section', async () => {
