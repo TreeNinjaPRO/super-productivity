@@ -101,6 +101,7 @@
         <div
           #taskListRegion
           class="task-list-wrapper"
+          [class.is-sections-board]="isBoardLayout()"
           [class.is-sections-board]="isSectionsBoard()"
           [attr.role]="teamOverview() ? 'region' : null"
           [attr.tabindex]="teamOverview() ? -1 : null"
@@ -278,12 +279,15 @@
               @let bySection = undoneTasksBySection();
               <div
                 class="sections-wrapper"
+                [class.is-horizontal-board]="isBoardLayout()"
                 [class.is-horizontal-board]="isSectionsBoard()"
                 data-section-selection-scope
                 cdkDropList
+                [cdkDropListOrientation]="isBoardLayout() ? 'horizontal' : 'vertical'"
                 [cdkDropListEnterPredicate]="acceptSectionDragOnly"
                 (cdkDropListDropped)="dropSection($event)"
               >
+                @if (!isBoardLayout() || bySection.noSection.length) {
                 @if (!isSectionsBoard() || bySection.noSection.length) {
                   <div class="no-section">
                     <task-list
@@ -304,7 +308,7 @@
                     cdkDrag
                     [cdkDragData]="section"
                     [cdkDragStartDelay]="dragDelayForTouch()"
-                    [cdkDragLockAxis]="'y'"
+                    [cdkDragLockAxis]="isBoardLayout() ? 'x' : 'y'"
                   >
                     <collapsible
                       class="task-section"

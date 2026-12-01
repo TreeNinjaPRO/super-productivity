@@ -143,6 +143,29 @@ import { WorkViewLayoutService } from '../../../features/work-view/work-view-lay
             [contextId]="activeWorkContextTypeAndId()!.activeId"
             [contextType]="activeWorkContextTypeAndId()!.activeType"
           ></work-context-menu>
+          <!-- projectviewswitch: the same List/Board button a view has, for a
+               project's sections. Phones show the list, like views do. -->
+          @if (!isXs() && isWorkViewPage() && isProjectViewSwitch()) {
+            <button
+              class="view-layout-btn"
+              (click)="toggleProjectView()"
+              [matTooltip]="
+                (isProjectKanban()
+                  ? T.F.BOARDS.V.SHOW_AS_LIST
+                  : T.F.BOARDS.V.SHOW_AS_BOARD
+                ) | translate
+              "
+              [attr.aria-label]="
+                (isProjectKanban()
+                  ? T.F.BOARDS.V.SHOW_AS_LIST
+                  : T.F.BOARDS.V.SHOW_AS_BOARD
+                ) | translate
+              "
+              mat-icon-button
+            >
+              <mat-icon>{{ isProjectKanban() ? 'view_list' : 'view_kanban' }}</mat-icon>
+            </button>
+          }
           @if (isWorkViewPage()) {
             <button
               #customizerMenuTrigger

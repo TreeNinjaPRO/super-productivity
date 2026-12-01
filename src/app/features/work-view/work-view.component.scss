@@ -395,6 +395,26 @@ finish-day-btn,
   flex-direction: row;
   align-items: flex-start;
   gap: var(--s2);
+  // Always scrollable: once the sections no longer fit (side panel open,
+  // narrow window) each keeps its minimum width and the row scrolls, with a
+  // visible scrollbar so the hidden columns are discoverable.
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  padding-bottom: var(--s);
+
+  .no-section,
+  .section-container {
+    flex: 1 0 clamp(280px, 28vw, 520px);
+    min-width: 280px;
+    margin-bottom: 0;
+  }
+
+  // Tasks without a section have no header: invisible padding of one section
+  // header (bar height, minus the row border offset) lines their rows up.
+  .no-section {
+    padding-top: calc(var(--bar-height) - 2px);
+  }
   overflow-x: auto;
   scrollbar-width: none;
   padding-bottom: var(--s);
